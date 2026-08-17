@@ -1,0 +1,36 @@
+info:
+  name: Imply Lumi Driver
+  version: 1.0.0
+  description: Connects Metabase directly to Imply Lumi via the Druid SQL REST API.
+driver:
+  name: lumi
+  display-name: Imply Lumi
+  lazy-load: true
+  parent: sql-jdbc
+  connection-properties:
+    - group:
+        container-style: ["grid", "3fr 1fr"]
+        fields:
+          - merge:
+              - host
+              - display-name: Host
+                placeholder: lumi.labs.imply.io
+                required: true
+          - merge:
+              - port
+              - display-name: Port
+                placeholder: 443
+                default: 443
+    - name: api-key
+      display-name: API Key
+      description: Imply Lumi API Key
+      type: secret
+      secret-kind: password
+      required: true
+      placeholder: '**********'
+    - default-advanced-options
+init:
+  - step: load-namespace
+    namespace: metabase.driver.lumi
+  - step: register-jdbc-driver
+    class: io.imply.lumi.LumiDriver

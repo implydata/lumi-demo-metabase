@@ -1,0 +1,35 @@
+services:
+  metabase:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: metabase
+    ports:
+      - "3001:3000"
+    environment:
+      - MB_JETTY_PORT=3000
+      - LUMI_JDBC_API_URL
+      - LUMI_JDBC_API_KEY
+    volumes:
+      - ./setup-metabase.sh:/setup-metabase.sh:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+
+  metabase-init:
+    image: curlimages/curl:latest
+    container_name: metabase-init
+    depends_on:
+      metabase:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      - METABASE_URL=http://metabase:3000
+      - LUMI_JDBC_API_URL
+      - LUMI_JDBC_API_KEY
+    volumes:
+      - ./setup-metabase.sh:/setup-metabase.sh:ro
+    entrypoint: ["/bin/sh", "/setup-metabase.sh"]
