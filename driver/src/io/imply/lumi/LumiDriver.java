@@ -55,8 +55,6 @@ public class LumiDriver implements Driver {
             }
         }
 
-        String endpointUrl = scheme + "://" + host + (port != 443 && port != 80 ? ":" + port : "") + "/druid/v2/sql/";
-
         // Resolve credentials
         String apiKey = "";
         if (info != null) {
@@ -70,6 +68,45 @@ public class LumiDriver implements Driver {
                 apiKey = info.getProperty("user");
             }
         }
+
+        // Fallback or override from environment variables if present
+        String envKey = System.getenv("LUMI_JDBC_API_KEY");
+        if (envKey != null && !envKey.trim().isEmpty()) {
+            if (apiKey.isEmpty() || apiKey.equals("lumi-key") || apiKey.contains("placeholder")) {
+                apiKey = envKey.trim();
+            }
+        }
+
+        String envUrl = System.getenv("LUMI_JDBC_API_URL");
+        if (envUrl != null && !envUrl.trim().isEmpty()) {
+            if (host.isEmpty() || host.equals("localhost") || host.equals("lumi-host") || host.contains("placeholder")) {
+                String clean = envUrl.trim();
+                scheme = "https";
+                if (clean.startsWith("http://")) {
+                    scheme = "http";
+                    clean = clean.substring(7);
+                } else if (clean.startsWith("https://")) {
+                    scheme = "https";
+                    clean = clean.substring(8);
+                }
+                while (clean.endsWith("/")) {
+                    clean = clean.substring(0, clean.length() - 1);
+                }
+                int colon = clean.indexOf(':');
+                if (colon != -1) {
+                    host = clean.substring(0, colon);
+                    try {
+                        port = Integer.parseInt(clean.substring(colon + 1));
+                    } catch (NumberFormatException ignored) {
+                    }
+                } else {
+                    host = clean;
+                    port = scheme.equals("https") ? 443 : 80;
+                }
+            }
+        }
+
+        String endpointUrl = scheme + "://" + host + (port != 443 && port != 80 ? ":" + port : "") + "/druid/v2/sql/";
 
         return new LumiConnection(endpointUrl, apiKey);
     }

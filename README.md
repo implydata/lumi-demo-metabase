@@ -6,8 +6,8 @@ This component provides a pre-configured [Metabase](https://www.metabase.com/) i
 
 Metabase is containerized with a built-in driver plugin JAR located in `/plugins/lumi.metabase-driver.jar`.
 
-- **Driver**: Native Java JDBC driver (`LumiDriver`) communicating directly with Imply Lumi's `/druid/v2/sql/` endpoint over HTTPS.
-- **Provisioning**: A one-shot `metabase-init` sidecar container automatically configures the admin user, registers the database connection, creates saved questions, and builds a dashboard on initial boot.
+- **Driver**: Native Java JDBC driver (`LumiDriver`) communicating directly with Imply Lumi's `/druid/v2/sql/` endpoint over HTTPS. Dynamically resolves `LUMI_JDBC_API_URL` and `LUMI_JDBC_API_KEY` from container environment variables.
+- **Provisioning**: Pre-seeded H2 application database mounted at `/metabase-data/metabase.db` providing instant startup with zero initialization API calls.
 - **Port**: Metabase runs on port `3001` (mapped from container `3000`).
 
 ## Dashboard
@@ -28,8 +28,10 @@ The pre-configured **Lumi Overview** dashboard includes 3 visualization cards po
 ```
 env/lumi-demo-metabase/
 ├── Dockerfile                  # Multi-stage Docker build compiling the Lumi driver JAR
-├── docker-compose.yml          # Metabase and metabase-init services
-├── setup-metabase.sh           # One-shot automated provisioning script
+├── docker-compose.yml          # Metabase service configuration
+├── data/                       # Pre-seeded H2 application database
+│   └── metabase.db/
+│       └── metabase.db.mv.db
 ├── README.md                   # This documentation
 └── driver/
     ├── metabase-plugin.yaml    # Metabase plugin manifest

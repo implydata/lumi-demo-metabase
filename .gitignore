@@ -1,0 +1,3 @@
+# H2 trace files and temporary locks
+*.trace.db
+*.lock.db
