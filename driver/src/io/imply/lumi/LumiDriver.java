@@ -69,15 +69,13 @@ public class LumiDriver implements Driver {
             }
         }
 
-        // Fallback or override from environment variables if present
+        // Override from environment variables if present
         String envKey = System.getenv("LUMI_METABASE_API_KEY");
         if (envKey == null || envKey.trim().isEmpty()) {
             envKey = System.getenv("LUMI_JDBC_API_KEY");
         }
         if (envKey != null && !envKey.trim().isEmpty()) {
-            if (apiKey.isEmpty() || apiKey.equals("lumi-key") || apiKey.contains("placeholder")) {
-                apiKey = envKey.trim();
-            }
+            apiKey = envKey.trim();
         }
 
         String envUrl = System.getenv("LUMI_METABASE_API_URL");
@@ -85,30 +83,28 @@ public class LumiDriver implements Driver {
             envUrl = System.getenv("LUMI_JDBC_API_URL");
         }
         if (envUrl != null && !envUrl.trim().isEmpty()) {
-            if (host.isEmpty() || host.equals("localhost") || host.equals("lumi-host") || host.contains("placeholder")) {
-                String clean = envUrl.trim();
+            String clean = envUrl.trim();
+            scheme = "https";
+            if (clean.startsWith("http://")) {
+                scheme = "http";
+                clean = clean.substring(7);
+            } else if (clean.startsWith("https://")) {
                 scheme = "https";
-                if (clean.startsWith("http://")) {
-                    scheme = "http";
-                    clean = clean.substring(7);
-                } else if (clean.startsWith("https://")) {
-                    scheme = "https";
-                    clean = clean.substring(8);
+                clean = clean.substring(8);
+            }
+            while (clean.endsWith("/")) {
+                clean = clean.substring(0, clean.length() - 1);
+            }
+            int colon = clean.indexOf(':');
+            if (colon != -1) {
+                host = clean.substring(0, colon);
+                try {
+                    port = Integer.parseInt(clean.substring(colon + 1));
+                } catch (NumberFormatException ignored) {
                 }
-                while (clean.endsWith("/")) {
-                    clean = clean.substring(0, clean.length() - 1);
-                }
-                int colon = clean.indexOf(':');
-                if (colon != -1) {
-                    host = clean.substring(0, colon);
-                    try {
-                        port = Integer.parseInt(clean.substring(colon + 1));
-                    } catch (NumberFormatException ignored) {
-                    }
-                } else {
-                    host = clean;
-                    port = scheme.equals("https") ? 443 : 80;
-                }
+            } else {
+                host = clean;
+                port = scheme.equals("https") ? 443 : 80;
             }
         }
 
