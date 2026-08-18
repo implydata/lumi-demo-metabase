@@ -70,14 +70,20 @@ public class LumiDriver implements Driver {
         }
 
         // Fallback or override from environment variables if present
-        String envKey = System.getenv("LUMI_JDBC_API_KEY");
+        String envKey = System.getenv("LUMI_METABASE_API_KEY");
+        if (envKey == null || envKey.trim().isEmpty()) {
+            envKey = System.getenv("LUMI_JDBC_API_KEY");
+        }
         if (envKey != null && !envKey.trim().isEmpty()) {
             if (apiKey.isEmpty() || apiKey.equals("lumi-key") || apiKey.contains("placeholder")) {
                 apiKey = envKey.trim();
             }
         }
 
-        String envUrl = System.getenv("LUMI_JDBC_API_URL");
+        String envUrl = System.getenv("LUMI_METABASE_API_URL");
+        if (envUrl == null || envUrl.trim().isEmpty()) {
+            envUrl = System.getenv("LUMI_JDBC_API_URL");
+        }
         if (envUrl != null && !envUrl.trim().isEmpty()) {
             if (host.isEmpty() || host.equals("localhost") || host.equals("lumi-host") || host.contains("placeholder")) {
                 String clean = envUrl.trim();
